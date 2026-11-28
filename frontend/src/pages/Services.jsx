@@ -28,7 +28,7 @@ const SERVICES = [
   },
   {
     icon: MapPin,
-    title: 'Interactive Donor Radar',
+    title: 'Interactive Donor Map',
     desc: 'Filter verified donors across Indian cities by blood group and distance without compromising residential privacy.',
     cta: 'Coming Soon',
     disabled: true
