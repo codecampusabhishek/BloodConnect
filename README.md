@@ -97,17 +97,6 @@ Matching does not replace clinical cross-matching but accelerates candidate disc
 
 ---
 
-## Demo Personas & Credentials
-
-| Role | Name | Email | Password | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Chief Admin** | Rajesh Sharma | `rajeshsharma01@gmail.com` | `Rajeshx1@123` | Full administrative authority & verification queue |
-| **Universal Donor** | Ramesh Singh | `rameshsingh090@gmail.com` | `Rameshx1@123` | O- Negative, Govardhan Chauraha, Mathura, 12 donations |
-| **Voluntary Donor** | Priya Sharma | `priyasharma21@gmail.com` | `Priyax1@123` | A+ Positive, Vrindavan, Mathura, 5 donations |
-| **Voluntary Donor** | Ankit Yadav | `ankityadav45@gmail.com` | `Ankitx1@123` | B+ Positive, Barsana, Mathura, 7 donations |
-| **Recipient** | Suresh Verma | `sureshverma09@gmail.com` | `Sureshx1@123` | Mathura, active emergency blood request |
-| **Recipient** | Kavita Nair | `kavitanair24@gmail.com` | `Kavitax1@123` | Vrindavan, Mathura |
-
 ---
 
 ## Quick Start & Running Commands
