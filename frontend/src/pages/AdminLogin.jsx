@@ -41,7 +41,7 @@ export default function AdminLogin() {
     setError(null);
 
     try {
-      const res = await API.post('/auth/login', { email, password });
+      const res = await API.post('/auth/login', { email, password, portal: 'admin' });
       const loggedInUser = res.data?.user;
 
       if (!loggedInUser || loggedInUser.role !== 'admin') {

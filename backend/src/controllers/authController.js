@@ -199,7 +199,7 @@ exports.register = async (req, res, next) => {
 
 exports.login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, portal } = req.body;
     if (!email || !password) {
       return res.status(400).json({ success: false, message: 'Please enter both email and password.' });
     }
@@ -217,6 +217,20 @@ exports.login = async (req, res, next) => {
     const isMatch = verifyPassword(String(password), user.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    if (portal === 'admin' && user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: `Access denied: "${user.email}" has role "${user.role}". Only Chief Administrator accounts can sign in to the Admin Portal.`
+      });
+    }
+
+    if (portal === 'user' && user.role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator accounts cannot sign in here. Please use the Admin Portal (/admin).'
+      });
     }
 
     // Strictly check emailVerified from database before issuing a full-access token
