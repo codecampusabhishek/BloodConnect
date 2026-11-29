@@ -30,6 +30,21 @@ const publicUser = (user) => {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function sendOtpWithFastFallback(email, code, timeoutMs = 1200) {
+  let racedOut = false;
+  const sendPromise = sendEmailOtp(email, code).catch((sendErr) => {
+    console.error('[BloodConnect OTP] Email delivery error:', sendErr.message);
+    if (!racedOut) throw sendErr;
+  });
+  await Promise.race([
+    sendPromise,
+    new Promise((resolve) => setTimeout(() => {
+      racedOut = true;
+      resolve('queued');
+    }, timeoutMs))
+  ]);
+}
 const ALLOWED_REGISTRATION_ROLES = ['donor', 'recipient'];
 
 const MATHURA_COORDS_BY_AREA = {
@@ -161,7 +176,7 @@ exports.register = async (req, res, next) => {
         purpose: 'email_verification'
       });
       otpExpiresAt = challenge.expiresAt;
-      await sendEmailOtp(user.email, code);
+      await sendOtpWithFastFallback(user.email, code);
       emailDeliverySuccess = true;
     } catch (err) {
       emailDeliveryError = err.message;
@@ -234,7 +249,7 @@ exports.login = async (req, res, next) => {
           purpose: 'email_verification'
         });
         otpExpiresAt = challenge.expiresAt;
-        await sendEmailOtp(user.email, code);
+        await sendOtpWithFastFallback(user.email, code);
         emailDeliverySuccess = true;
       } catch (err) {
         emailDeliveryError = err.message;

@@ -211,11 +211,42 @@ async function verifyChallenge({ userId, channel = 'email', code, purpose = 'ema
   return challenge;
 }
 
+let cachedTransport = null;
+let cachedTransportKey = '';
+
+function getMailTransport() {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE } = process.env;
+  const port = Number(SMTP_PORT || 587);
+  const secure = SMTP_SECURE === 'true' || port === 465;
+  const configKey = `${SMTP_HOST}|${port}|${secure}|${SMTP_USER}|${SMTP_PASS}`;
+
+  if (cachedTransport && cachedTransportKey === configKey) {
+    return cachedTransport;
+  }
+
+  const nodemailer = require('nodemailer');
+  cachedTransport = nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure,
+    pool: true,
+    maxConnections: 5,
+    maxMessages: 100,
+    family: 4, // Force IPv4 to avoid slow IPv6 DNS/handshake stalls on cloud hosts
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+    auth: { user: SMTP_USER, pass: SMTP_PASS }
+  });
+  cachedTransportKey = configKey;
+  return cachedTransport;
+}
+
 /**
- * Sends real email verification code via Nodemailer SMTP
+ * Sends real email verification code via pooled Nodemailer SMTP
  */
 async function sendEmailOtp(destination, code) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
     const err = new Error('Email delivery is not configured. Please set SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM on the server.');
     err.statusCode = 503;
@@ -223,13 +254,7 @@ async function sendEmailOtp(destination, code) {
   }
 
   const otpTtlMs = getOtpTtlMs();
-  const nodemailer = require('nodemailer');
-  const transport = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: { user: SMTP_USER, pass: SMTP_PASS }
-  });
+  const transport = getMailTransport();
 
   try {
     await transport.sendMail({
