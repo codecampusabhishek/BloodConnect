@@ -38,7 +38,7 @@ export default function Login() {
     try {
       const res = await API.post('/auth/login', { email, password, portal: 'user' });
       if (res.data?.user?.role === 'admin') {
-        setError('Administrator accounts cannot sign in here. Please use the Admin Portal (/admin).');
+        setError('Enter valid credentials.');
         return;
       }
       login(res.data.token, res.data.user, res.data.donorProfile);

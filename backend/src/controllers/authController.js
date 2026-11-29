@@ -204,10 +204,16 @@ exports.login = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please enter both email and password.' });
     }
 
+    const wrongCredsMessage = portal === 'admin'
+      ? 'Enter admin credentials.'
+      : portal === 'user'
+        ? 'Enter valid credentials.'
+        : 'Invalid email or password.';
+
     const cleanEmail = String(email).trim().toLowerCase();
     const user = await User.findOne({ email: cleanEmail });
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      return res.status(401).json({ success: false, message: wrongCredsMessage });
     }
 
     if (user.status === 'suspended') {
@@ -216,20 +222,20 @@ exports.login = async (req, res, next) => {
 
     const isMatch = verifyPassword(String(password), user.password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      return res.status(401).json({ success: false, message: wrongCredsMessage });
     }
 
     if (portal === 'admin' && user.role !== 'admin') {
       return res.status(403).json({
         success: false,
-        message: `Access denied: "${user.email}" has role "${user.role}". Only Chief Administrator accounts can sign in to the Admin Portal.`
+        message: 'Enter admin credentials.'
       });
     }
 
     if (portal === 'user' && user.role === 'admin') {
-      return res.status(403).json({
+      return res.status(401).json({
         success: false,
-        message: 'Administrator accounts cannot sign in here. Please use the Admin Portal (/admin).'
+        message: 'Enter valid credentials.'
       });
     }
 

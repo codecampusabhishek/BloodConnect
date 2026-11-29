@@ -45,9 +45,7 @@ export default function AdminLogin() {
       const loggedInUser = res.data?.user;
 
       if (!loggedInUser || loggedInUser.role !== 'admin') {
-        setError(
-          `Access denied: "${loggedInUser?.email || email}" has role "${loggedInUser?.role || 'user'}". Only Chief Administrator accounts can access the Admin Portal.`
-        );
+        setError('Enter admin credentials.');
         return;
       }
 
